@@ -31,7 +31,22 @@ Diagrama: docs/diagrama_arquitectura_ficha.png
 - Empaquetado: imagen Docker que monta el índice como volumen. La clave entra al arrancar el contenedor y no queda dentro de la imagen.
 
 ## 4. Criterios de aceptación
-[PENDIENTE]
+- CA-01 (RF-01): Al enviar la pregunta "¿Cuál es el plazo para devolver un producto?" al endpoint POST /consultas, la respuesta es un JSON con los campos "decision", "motivo", "politica" y "respuesta".
+- CA-02 (RF-01): Al enviar una consulta vacía, el servicio responde con código 422 y un error en JSON, y la consulta válida que se envía después responde con código 200.
+- CA-03 (RF-02): Para la pregunta "¿Cuál es el plazo para devolver un producto?", el campo "politica" nombra el PDF de origen de la política y no está vacío.
+- CA-04 (RF-02): Ante la pregunta "¿Venden tarjetas de regalo?", que las políticas no cubren, el campo "respuesta" dice que no encuentra la información y el campo "politica" va vacío.
+- CA-05 (RF-03): Ante una consulta sobre el pedido "PED-9999", que no existe, la decisión es "requiere_revision" y el modelo no se llama (el contador de llamadas queda en 0).
+- CA-06 (RF-03): Para el pedido "1042" (electrónica, entregado el 2026-10-05), consultado el 2026-10-22, el plazo calculado en código es de 17 días y la decisión es "rechazada".
+- CA-07 (RF-07): Con el repositorio limpio y siguiendo solo el README, un solo comando levanta el contenedor y una consulta de prueba responde con código 200 en menos de 10 minutos desde el inicio.
+- CA-08 (RNF-01): En las 10 consultas de prueba, al menos 9 responden en menos de 20 segundos.
+- CA-09 (RNF-02): En los registros de las 10 consultas de prueba no aparece el texto completo de la consulta ni el de los documentos; solo aparecen longitudes y conteos.
+- CA-10 (RNF-03): Al menos 8 de las 10 respuestas del conjunto de prueba citan la política correcta.
 
 ## 5. Plan de construcción por hitos
-[PENDIENTE]
+Horas disponibles: 20 h
+Margen de imprevistos: 4 h
+- H1 (3 h): Servicio FastAPI con el endpoint POST /consultas que responde JSON con decisión, motivo, política y respuesta. Cubre: RF-01. Se comprueba con: CA-01, CA-02.
+- H2 (1 h): Reglas de plazo y estado del pedido en código; si el pedido no existe, responde requiere_revision sin llamar al modelo. Cubre: RF-03. Se comprueba con: CA-05, CA-06.
+- H3 (1 h): Respuestas con política citada desde el índice Chroma persistido. Cubre: RF-02. Se comprueba con: CA-03, CA-04.
+- H4 (3 h): Servicio empaquetado en un contenedor Docker con el índice montado como volumen. Cubre: RF-07. Se comprueba con: CA-07.
+- H5 (6 h): Pruebas de latencia, de registros y de calidad de citas, documentación y ensayo de la defensa. Cubre: RNF-01, RNF-02, RNF-03. Se comprueba con: CA-08, CA-09, CA-10.
